@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaMatch</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --panel-bg: #121212;
+            --border-color: #262626;
+            --text-main: #e5e5e5;
+            --text-muted: #737373;
+            --accent: #ffffff;
+            --accent-dim: #a3a3a3;
+            --chat-user: #1f1f1f;
+            --chat-match: #171717;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 80vh;
+            min-height: 550px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* Phase 1 Setup UI */
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .segmented-control {
+            display: flex;
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            padding: 2px;
+            border-radius: 8px;
+        }
+
+        .segmented-control button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 0;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .segmented-control button.selected {
+            background: var(--border-color);
+            color: var(--accent);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--text-muted);
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: auto;
+            transition: opacity 0.2s;
+        }
+
+        .primary-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Phase 2 Card UI */
+        .quest-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            background: #161616;
+            margin-top: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-line {
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .card-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .card-tags {
+            letter-spacing: 0.5px;
+            color: var(--accent-dim);
+        }
+
+        .card-alias {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .card-bio {
+            color: var(--text-main);
+            font-style: italic;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .action-row button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-skip {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-skip:hover {
+            border-color: #404040;
+            color: var(--text-main);
+        }
+
+        .btn-connect {
+            background: var(--accent);
+            border: none;
+            color: var(--bg-color);
+        }
+
+        /* Phase 3 Chat UI */
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .chat-bubble.match {
+            background: var(--chat-match);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .chat-bubble.user {
+            background: var(--text-main);
+            color: var(--bg-color);
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+        }
+
+        .chat-input-row button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .chat-input-row button:hover {
+            background: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>PersonaMatch</header>
+
+    <!-- PHASE 1: SETUP -->
+    <div id="screen-setup" class="screen active">
+        <h2>Discovery Filter</h2>
+        
+        <div class="form-group">
+            <label>Target Demographic</label>
+            <div class="segmented-control" id="demo-control">
+                <button class="selected" onclick="setDemo('Friends')">Friends</button>
+                <button onclick="setDemo('Networking')">Networking</button>
+                <button onclick="setDemo('Romance')">Romance</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Geolocation / Area</label>
+            <input type="text" id="geo-input" placeholder="e.g., Downtown Chicago, Shinjuku Tokyo">
+        </div>
+
+        <div class="form-group">
+            <label>Core Interests (Comma Separated)</label>
+            <input type="text" id="interests-input" placeholder="e.g., vinyl architecture, ambient techno, sci-fi">
+        </div>
+
+        <button class="primary-btn" onclick="generateMatch()">Initialize Engine</button>
+    </div>
+
+    <!-- PHASE 2: MATCH CARD -->
+    <div id="screen-match" class="screen">
+        <h2>Match Located</h2>
+        <div class="quest-card">
+            <div class="card-line">
+                <span class="card-label">[TAGS]</span>
+                <span class="card-tags" id="card-tags"></span>
+            </div>
+            <div class="card-line">
+                <span class="card-label">[ALIAS]</span>
+                <span class="card-alias" id="card-alias"></span>
+            </div>
+            <div class="card-line">
+                <span class="card-label">[DISTANCE]</span>
+                <span id="card-distance"></span>
+            </div>
+            <div class="card-line">
+                <span class="card-label">[BIO / QUEST DESC]</span>
+                <span class="card-bio" id="card-bio"></span>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-skip" onclick="skipMatch()">[Skip]</button>
+            <button class="btn-connect" onclick="connectMatch()">[Connect via Text]</button>
+        </div>
+    </div>
+
+    <!-- PHASE 3: CHAT ROOM -->
+    <div id="screen-chat" class="screen">
+        <h2 id="chat-header">Chat Room</h2>
+        <div class="chat-history" id="chat-history"></div>
+        <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleChatKey(event)">
+            <button onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // App State
+    let config = { demographic: 'Friends', geo: '', interests: [] };
+    let currentMatch = null;
+
+    // Simulation Database
+    const pool = [
+        {
+            alias: "Cosmic Reader",
+            tags: ["sci-fi", "vinyl architecture", "brewing espresso"],
+            bio: "Currently mapping out a fictional solar system while listening to 90s ambient house. Spends far too much time optimizing extraction times on a manual lever machine. Seeking someone to debate cyberpunk infrastructure design with.",
+            responses: {
+                greeting: "System handshake complete. I was just reading about brutalist colony pods. What caught your eye on my profile?",
+                deflect: "Physical manifestations are temporary; structural concepts are eternal. Let's keep our gaze fixed on ideas, shall we?",
+                default: "Intriguing angle. I often find that structure dictates experience, whether in cities or syntax."
+            }
+        },
+        {
+            alias: "Nomad Cook",
+            tags: ["ambient techno", "fermentation", "street photography"],
+            bio: "Chasing down the perfect sourdough starter while cataloging early morning alleyway architecture. My living room is 40% synthesizers and 60% mason jars. Looking for a collaborator to exchange fermentation logs or rare tracks.",
+            responses: {
+                greeting: "Hey. Just monitoring a batch of wild kimchi. Welcome to the text feed.",
+                deflect: "A picture ruins the narrative texture. I prefer leaving the resolution low and the flavor complex.",
+                default: "That resonates. It's all about finding the underlying rhythm in things, don't you think?"
+            }
+        },
+        {
+            alias: "Analog Cartographer",
+            tags: ["fountain pens", "urban exploration", "indie game dev"],
+            bio: "Hand-drawing fictional transit maps using iron gall ink. When away from the drafting table, I hunt down forgotten basement tunnels beneath the city grids. Deep into writing logic patterns for a text-based rogue-like.",
+            responses: {
+                greeting: "Connection established. You've reached the archives. What projects are currently holding your focus?",
+                deflect: "No data stream for optics here. Let's keep it to ink and lines. What do you think your personality looks like on paper?",
+                default: "Fascinating. Every detail tells a story if you map the coordinates correctly."
+            }
+        }
+    ];
+
+    function setDemo(val) {
+        config.demographic = val;
+        const buttons = document.querySelectorAll('#demo-control button');
+        buttons.forEach(btn => {
+            if(btn.innerText === val) btn.classList.add('selected');
+            else btn.classList.remove('selected');
+        });
+    }
+
+    function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function generateMatch() {
+        config.geo = document.getElementById('geo-input').value || 'The Grid';
+        const rawInt = document.getElementById('interests-input').value;
+        config.interests = rawInt ? rawInt.split(',').map(i => i.trim().toLowerCase()) : ['minimalism'];
+
+        // Pick a match from pool or adapt tags slightly
+        currentMatch = {...pool[Math.floor(Math.random() * pool.length)]};
+        
+        // Inject one user interest dynamically to simulate matching
+        if (config.interests.length > 0) {
+            currentMatch.tags[2] = config.interests[0];
+        }
+
+        document.getElementById('card-tags').innerText = currentMatch.tags.join(' · ');
+        document.getElementById('card-alias').innerText = currentMatch.alias;
+        document.getElementById('card-distance').innerText = (Math.random() * 3 + 0.2).toFixed(1) + " miles away in " + config.geo;
+        document.getElementById('card-bio').innerText = currentMatch.bio;
+
+        switchScreen('screen-match');
+    }
+
+    function skipMatch() {
+        generateMatch();
+    }
+
+    function connectMatch() {
+        switchScreen('screen-chat');
+        document.getElementById('chat-header').innerText = `Feed: ${currentMatch.alias}`;
+        const history = document.getElementById('chat-history');
+        history.innerHTML = ''; // reset
+        
+        // Match Intro
+        appendMessage(currentMatch.responses.greeting, 'match');
+    }
+
+    function appendMessage(text, sender) {
+        const history = document.getElementById('chat-history');
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${sender}`;
+        bubble.innerText = text;
+        history.appendChild(bubble);
+        history.scrollTop = history.scrollHeight;
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMessage(text, 'user');
+        input.value = '';
+
+        // Simple Bot Logic
+        setTimeout(() => {
+            const lower = text.toLowerCase();
+            if (lower.includes('picture') || lower.includes('photo') || lower.includes('look like') || lower.includes('eyes') || lower.includes('face')) {
+                appendMessage(currentMatch.responses.deflect, 'match');
+            } else {
+                appendMessage(currentMatch.responses.default, 'match');
+            }
+        }, 1000);
+    }
+
+    function handleChatKey(e) {
+        if (e.key === 'Enter') sendChatMessage();
+    }
+</script>
+</body>
+</html>
